@@ -234,7 +234,12 @@ export const App: React.FC = () => {
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
-            onClick={() => setWorkspaceView('hub')}
+            onClick={() => {
+              if (workspaceView === 'story') {
+                narration.stopPlayback();
+              }
+              setWorkspaceView('hub');
+            }}
             className="flex items-center gap-2.5 text-left"
           >
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg btn-primary-brand text-white">
@@ -256,7 +261,12 @@ export const App: React.FC = () => {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setWorkspaceView(item.id)}
+                  onClick={() => {
+                    if (workspaceView === 'story' && item.id !== 'story') {
+                      narration.stopPlayback();
+                    }
+                    setWorkspaceView(item.id);
+                  }}
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
                     active
@@ -368,6 +378,7 @@ export const App: React.FC = () => {
               playbackRate={narration.playbackRate}
               status={narration.status}
               isFullDeckPlaying={narration.isFullDeckPlaying}
+              isEnded={narration.isEnded}
               activeCueId={narration.activeCueId}
               scriptOnlyNotice={narration.scriptOnlyNotice}
               customAudioMap={narration.customAudioMap}
@@ -377,6 +388,7 @@ export const App: React.FC = () => {
               onPlayChapter={narration.playChapter}
               onPlayFullDeck={narration.playFullDeck}
               onStopPlayback={narration.stopPlayback}
+              onEndStory={narration.endStory}
               onSelectTranscriptChapter={(idx) => narration.selectChapterByUser(idx)}
               onAttachCustomAudio={narration.attachCustomAudio}
               onRemoveCustomAudio={narration.removeCustomAudio}

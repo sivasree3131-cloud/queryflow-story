@@ -22,6 +22,7 @@ export interface UseNarrationEngineResult {
   setPlaybackRate: (rate: number) => void;
   status: NarrationStatus;
   isFullDeckPlaying: boolean;
+  isEnded: boolean;
   activeCueId: string | null;
   scriptOnlyNotice: string | null;
   customAudioMap: CustomAudioMap;
@@ -37,6 +38,7 @@ export interface UseNarrationEngineResult {
   playChapter: (chapterIndex?: number) => void;
   playFullDeck: (startIndex?: number) => void;
   stopPlayback: () => void;
+  endStory: () => void;
   selectChapterByUser: (index: number, autoPlayChapter?: boolean) => void;
 }
 
@@ -136,6 +138,7 @@ export function useNarrationEngine({
   const [playbackRate, setPlaybackRate] = useState<number>(1.0);
   const [status, setStatus] = useState<NarrationStatus>('idle');
   const [isFullDeckPlaying, setIsFullDeckPlaying] = useState<boolean>(false);
+  const [isEnded, setIsEnded] = useState<boolean>(false);
   const [activeCueId, setActiveCueId] = useState<string | null>(null);
   const [scriptOnlyNotice, setScriptOnlyNotice] = useState<string | null>(null);
   const [customAudioMap, setCustomAudioMap] = useState<CustomAudioMap>({});
@@ -571,6 +574,13 @@ export function useNarrationEngine({
     setStatus('idle');
   }, [cancelPriorPlayback]);
 
+  const endStory = useCallback(() => {
+    cancelPriorPlayback(true);
+    setStatus('idle');
+    setScriptOnlyNotice(null);
+    setIsEnded(true);
+  }, [cancelPriorPlayback]);
+
   const playChapter = useCallback(
     (targetIndex?: number) => {
       const idx = typeof targetIndex === 'number' ? targetIndex : activeChapterIndex;
@@ -580,6 +590,7 @@ export function useNarrationEngine({
       cancelPriorPlayback(true);
       stoppedRef.current = false;
       setIsFullDeckPlaying(false);
+      setIsEnded(false);
 
       if (idx !== activeChapterIndex) {
         onChapterChange(idx);
@@ -603,6 +614,7 @@ export function useNarrationEngine({
       cancelPriorPlayback(true);
       const mySessionId = sessionIdRef.current;
       stoppedRef.current = false;
+      setIsEnded(false);
       setIsFullDeckPlaying(true);
 
       void (async () => {
@@ -645,6 +657,7 @@ export function useNarrationEngine({
       cancelPriorPlayback(true);
       setStatus('idle');
       setScriptOnlyNotice(null);
+      setIsEnded(false);
       setLanguageState(nextLang);
     },
     [cancelPriorPlayback, language]
@@ -660,6 +673,7 @@ export function useNarrationEngine({
       cancelPriorPlayback(true);
       setStatus('idle');
       setScriptOnlyNotice(null);
+      setIsEnded(false);
       onChapterChange(index);
     },
     [cancelPriorPlayback, chapters.length, onChapterChange, playChapter]
@@ -728,6 +742,7 @@ export function useNarrationEngine({
     cancelPriorPlayback(true);
     setStatus('idle');
     setScriptOnlyNotice(null);
+    setIsEnded(false);
     setCustomAudioMap((prev) => {
       Object.values(prev).forEach((byLang) => {
         if (!byLang) return;
@@ -748,6 +763,7 @@ export function useNarrationEngine({
     setPlaybackRate,
     status,
     isFullDeckPlaying,
+    isEnded,
     activeCueId,
     scriptOnlyNotice,
     customAudioMap,
@@ -757,6 +773,7 @@ export function useNarrationEngine({
     playChapter,
     playFullDeck,
     stopPlayback,
+    endStory,
     selectChapterByUser,
   };
 }

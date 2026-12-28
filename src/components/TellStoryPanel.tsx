@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   FileAudio,
+  Flag,
   Globe,
   ListMusic,
   Mic,
@@ -28,6 +29,7 @@ interface TellStoryPanelProps {
   playbackRate: number;
   status: NarrationStatus;
   isFullDeckPlaying: boolean;
+  isEnded: boolean;
   activeCueId: string | null;
   scriptOnlyNotice: string | null;
   customAudioMap: CustomAudioMap;
@@ -37,6 +39,7 @@ interface TellStoryPanelProps {
   onPlayChapter: (index?: number) => void;
   onPlayFullDeck: (startIndex?: number) => void;
   onStopPlayback: () => void;
+  onEndStory: () => void;
   onSelectTranscriptChapter: (chapterIndex: number) => void;
   onAttachCustomAudio: (
     chapterId: string,
@@ -57,6 +60,7 @@ export const TellStoryPanel: React.FC<TellStoryPanelProps> = ({
   playbackRate,
   status,
   isFullDeckPlaying,
+  isEnded,
   activeCueId,
   scriptOnlyNotice,
   customAudioMap,
@@ -66,6 +70,7 @@ export const TellStoryPanel: React.FC<TellStoryPanelProps> = ({
   onPlayChapter,
   onPlayFullDeck,
   onStopPlayback,
+  onEndStory,
   onSelectTranscriptChapter,
   onAttachCustomAudio,
   onRemoveCustomAudio,
@@ -308,7 +313,7 @@ export const TellStoryPanel: React.FC<TellStoryPanelProps> = ({
 
           <button
             type="button"
-            onClick={() => onPlayFullDeck(activeChapterIndex)}
+            onClick={() => onPlayFullDeck(0)}
             disabled={isRecording}
             className={cn(
               'inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors',
@@ -318,7 +323,13 @@ export const TellStoryPanel: React.FC<TellStoryPanelProps> = ({
             )}
           >
             <ListMusic className="h-3.5 w-3.5" />
-            <span>{isFullDeckPlaying ? 'Playing Full Deck…' : 'Play Full Deck'}</span>
+            <span>
+              {isFullDeckPlaying
+                ? 'Playing Full Deck…'
+                : isEnded
+                  ? 'Restart Story'
+                  : 'Play Full Deck'}
+            </span>
           </button>
 
           <button
@@ -334,6 +345,21 @@ export const TellStoryPanel: React.FC<TellStoryPanelProps> = ({
           >
             <Square className="h-3 w-3 fill-current" />
             <span>Stop</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onEndStory}
+            disabled={isRecording}
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors',
+              isEnded
+                ? 'border-amber-200 bg-amber-50 text-amber-800'
+                : 'border-canvas-border bg-white text-ink-700 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700'
+            )}
+          >
+            <Flag className="h-3.5 w-3.5" />
+            <span>End Story</span>
           </button>
 
           <div className="ml-auto flex items-center gap-1">
@@ -354,6 +380,21 @@ export const TellStoryPanel: React.FC<TellStoryPanelProps> = ({
             </select>
           </div>
         </div>
+
+        {isEnded && (
+          <div className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs text-amber-900">
+            <span>
+              Story ended at Chapter {activeChapter.number}. Restart to begin fresh from Chapter 01.
+            </span>
+            <button
+              type="button"
+              onClick={() => onPlayFullDeck(0)}
+              className="shrink-0 font-semibold text-brand-700 hover:text-brand-800 underline underline-offset-2"
+            >
+              Restart Story
+            </button>
+          </div>
+        )}
 
         {/* Sub-tabs inside TellStoryPanel */}
         <div className="mt-4 flex items-center justify-between border-t border-canvas-border/70 pt-3">
